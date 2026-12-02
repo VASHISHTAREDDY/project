@@ -1,26 +1,162 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --surface-plaster: #F3F0EA;
+  --surface-travertine: #E7E2D8;
+  --surface-basalt: #141312;
+  --ink-primary: #161514;
+  --ink-muted: #625D55;
+  --accent-bronze: #7A6A53;
+  --hairline: rgba(22, 21, 20, 0.11);
+  --hairline-strong: rgba(22, 21, 20, 0.24);
+  --hairline-light: rgba(243, 240, 234, 0.16);
+
+  /* Compatibility aliases */
+  --bg-primary: var(--surface-plaster);
+  --bg-secondary: var(--surface-travertine);
+  --bg-dark: var(--surface-basalt);
+  --text-primary: var(--ink-primary);
+  --text-secondary: var(--ink-muted);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface-plaster: var(--surface-plaster);
+  --color-surface-travertine: var(--surface-travertine);
+  --color-surface-basalt: var(--surface-basalt);
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent-bronze: var(--accent-bronze);
+  --color-hairline: var(--hairline);
+
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-prose: var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background-color: var(--surface-plaster);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--surface-plaster);
+    color: var(--ink-primary);
+    overflow-x: hidden;
+  }
+
+  *,
+  *::before,
+  *::after {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  ::selection {
+    background-color: var(--surface-basalt);
+    color: var(--surface-plaster);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.font-editorial {
+  font-family: var(--font-serif);
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+
+.font-prose {
+  font-family: var(--font-prose);
+  font-weight: 300;
+  line-height: 1.72;
+}
+
+.font-meta {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.font-ledger {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hairline-t {
+  border-top: 1px solid var(--hairline);
+}
+
+.hairline-b {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.hairline-l {
+  border-left: 1px solid var(--hairline);
+}
+
+.hairline-r {
+  border-right: 1px solid var(--hairline);
+}
+
+.hairline-box {
+  border: 1px solid var(--hairline);
+}
+
+/* Subtle architectural scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--surface-plaster);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(22, 21, 20, 0.22);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-bronze);
+}
+
+/* Client-ready Architectural Dossier PDF Print Styling */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #161514 !important;
+    overflow: visible !important;
+  }
+
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  article {
+    padding-top: 0 !important;
+    background: #ffffff !important;
+  }
+
+  section,
+  figure,
+  .print-break-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 }
