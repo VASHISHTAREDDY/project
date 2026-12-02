@@ -1,105 +1,80 @@
 "use client";
 
 import React from "react";
-import { ArrowUpRight } from "lucide-react";
 import { STUDIO_CONFIG } from "@/config/studio";
-import { PROJECTS } from "@/data/projects";
 import { useCommission } from "@/components/CommissionDrawer";
 import { ArchitecturalLink } from "@/components/PageCurtain";
 
 export function Footer() {
   const { openCommission } = useCommission();
-  const firstProject = PROJECTS[0];
 
   return (
-    <footer className="no-print bg-[#141312] text-[#F3F0EA] border-t border-[var(--hairline-light)]">
-      <div className="max-w-[1600px] mx-auto px-6 sm:px-8 md:px-12 lg:px-16 pt-24 md:pt-32 pb-14">
+    <footer className="bg-[#0E0D0C] text-[#F5F2EB]">
+      <div className="max-w-[1680px] mx-auto px-6 sm:px-10 md:px-14 lg:px-20 pt-28 md:pt-36 pb-14 space-y-24">
         {/* Oversized Interactive Commission Trigger */}
-        <div className="pb-20 border-b border-[var(--hairline-light)] space-y-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <span className="font-meta text-[#F3F0EA]/55">06 / PRIVATE INQUIRIES</span>
-            <span className="font-ledger text-[#7A6A53]">
-              {STUDIO_CONFIG.annualCommissionCap.toUpperCase()}
-            </span>
-          </div>
-
+        <div>
           <button
             type="button"
             onClick={() => openCommission()}
-            data-cursor="DRAG"
-            className="group w-full flex items-end justify-between gap-6 text-left cursor-pointer"
+            className="group relative inline-block text-left cursor-pointer"
           >
-            <span className="font-editorial text-5xl sm:text-7xl lg:text-[6.25rem] text-[#F3F0EA] group-hover:text-[#E7E2D8] transition-colors">
-              Begin a Conversation
+            <span className="font-cinema text-[clamp(3rem,7.2vw,7.5rem)] text-[#F5F2EB] block pb-3">
+              Begin a Private Commission
             </span>
-            <span className="w-12 h-12 sm:w-16 sm:h-16 border border-[#F3F0EA]/25 group-hover:bg-[#F3F0EA] group-hover:text-[#141312] flex items-center justify-center shrink-0 transition-colors duration-300">
-              <ArrowUpRight
-                className="w-5 h-5 sm:w-6 sm:h-6 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                strokeWidth={1.25}
-              />
-            </span>
+            <span
+              aria-hidden="true"
+              className="block h-px w-full bg-[#9C8265] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            />
           </button>
         </div>
 
-        {/* Colophon Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 py-16 border-b border-[var(--hairline-light)]">
-          <div className="lg:col-span-4 space-y-3">
-            <span className="text-xs tracking-[0.22em] uppercase block text-[#F3F0EA]">
+        {/* Quiet Colophon */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pt-14 border-t border-[var(--rule-light)]">
+          <div className="lg:col-span-4 space-y-2">
+            <span className="font-whisper text-[#F5F2EB] block">
               {STUDIO_CONFIG.name}
             </span>
-            <p className="font-prose text-sm leading-relaxed text-[#F3F0EA]/65 max-w-sm">
-              {STUDIO_CONFIG.editorialSubtitle}
+            <p className="font-literary text-sm text-[#F5F2EB]/60 max-w-xs">
+              {STUDIO_CONFIG.tagline}
             </p>
           </div>
 
-          <div className="lg:col-span-3 space-y-2.5">
-            <span className="font-meta text-[#F3F0EA]/45 block">STUDIO PRACTICE</span>
-            <p className="text-sm text-[#F3F0EA]/85 leading-relaxed">{STUDIO_CONFIG.address}</p>
-            <p className="font-ledger text-[#7A6A53]">{STUDIO_CONFIG.coordinates}</p>
+          <div className="lg:col-span-3 space-y-2">
+            <span className="font-whisper text-[#F5F2EB]/45 block">ATELIER</span>
+            <p className="text-sm text-[#F5F2EB]/80">{STUDIO_CONFIG.address}</p>
+            <p className="font-whisper text-[10px] text-[#9C8265]">{STUDIO_CONFIG.city}</p>
           </div>
 
-          <div className="lg:col-span-3 space-y-2.5">
-            <span className="font-meta text-[#F3F0EA]/45 block">DIRECT DESK</span>
+          <div className="lg:col-span-3 space-y-2">
+            <span className="font-whisper text-[#F5F2EB]/45 block">ENQUIRIES</span>
             <a
               href={`mailto:${STUDIO_CONFIG.email}`}
-              className="text-sm text-[#F3F0EA]/90 hover:text-[#E7E2D8] underline underline-offset-4 decoration-[#7A6A53] block"
+              className="text-sm text-[#F5F2EB]/85 hover:text-[#9C8265] transition-colors block"
             >
               {STUDIO_CONFIG.email}
             </a>
-            <p className="font-ledger text-[#F3F0EA]/65">{STUDIO_CONFIG.phone}</p>
-            <p className="font-meta text-[#F3F0EA]/45 pt-1">
-              COMMISSIONS FROM {STUDIO_CONFIG.minimumCommission}
-            </p>
+            <p className="text-xs text-[#F5F2EB]/55">{STUDIO_CONFIG.phone}</p>
           </div>
 
-          <div className="lg:col-span-2 space-y-2.5">
-            <span className="font-meta text-[#F3F0EA]/45 block">NAVIGATION</span>
-            <ul className="space-y-2">
+          <div className="lg:col-span-2 space-y-2">
+            <span className="font-whisper text-[#F5F2EB]/45 block">INDEX</span>
+            <ul className="space-y-1.5 text-sm">
               <li>
                 <ArchitecturalLink
                   href="/#works"
-                  curtainLabel="SELECTED WORKS"
-                  className="text-sm text-[#F3F0EA]/80 hover:text-[#F3F0EA] transition-colors"
+                  curtainLabel="Selected Works"
+                  className="text-[#F5F2EB]/75 hover:text-[#9C8265] transition-colors"
                 >
                   Selected Works
                 </ArchitecturalLink>
               </li>
               <li>
                 <ArchitecturalLink
-                  href="/#atelier"
-                  curtainLabel="ATELIER METHODOLOGY"
-                  className="text-sm text-[#F3F0EA]/80 hover:text-[#F3F0EA] transition-colors"
+                  href="/#practice"
+                  curtainLabel="The Practice"
+                  className="text-[#F5F2EB]/75 hover:text-[#9C8265] transition-colors"
                 >
-                  Atelier Process
-                </ArchitecturalLink>
-              </li>
-              <li>
-                <ArchitecturalLink
-                  href={`/projects/${firstProject.slug}`}
-                  curtainLabel={firstProject.title}
-                  className="text-sm text-[#F3F0EA]/80 hover:text-[#F3F0EA] transition-colors"
-                >
-                  Featured Monograph
+                  The Practice
                 </ArchitecturalLink>
               </li>
               {STUDIO_CONFIG.socialLinks.map((social) => (
@@ -108,10 +83,9 @@ export function Footer() {
                     href={social.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm text-[#F3F0EA]/60 hover:text-[#F3F0EA] transition-colors"
+                    className="text-[#F5F2EB]/55 hover:text-[#F5F2EB] transition-colors"
                   >
-                    <span>{social.label}</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 opacity-60" strokeWidth={1.25} />
+                    {social.label}
                   </a>
                 </li>
               ))}
@@ -119,14 +93,11 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Bottom Copyright Strip */}
-        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[#F3F0EA]/45">
-          <span className="font-ledger">
-            © {STUDIO_CONFIG.copyrightYear} {STUDIO_CONFIG.name}. ALL SPATIAL RIGHTS RESERVED.
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[#F5F2EB]/40 font-whisper text-[10px]">
+          <span>
+            © {STUDIO_CONFIG.copyrightYear} {STUDIO_CONFIG.name}
           </span>
-          <span className="font-ledger">
-            SHORTCUTS: [1] GALLERY · [2] LEDGER · [C] COMMISSION
-          </span>
+          <span>ALL SPATIAL RIGHTS RESERVED</span>
         </div>
       </div>
     </footer>

@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Check, Copy, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import { STUDIO_CONFIG } from "@/config/studio";
 import { useSmoothScroll } from "@/components/SmoothScroll";
 
@@ -10,7 +10,7 @@ export type CommissionTypology =
   | "Private Residence"
   | "Luxury Villa / Estate"
   | "Boutique Hospitality"
-  | "Commercial Flagship";
+  | "Spatial Sanctuary";
 
 export type InvestmentTier = "₹1 Cr – ₹3 Cr" | "₹3 Cr – ₹7 Cr" | "₹7 Cr+";
 
@@ -18,7 +18,7 @@ const TYPOLOGIES: CommissionTypology[] = [
   "Private Residence",
   "Luxury Villa / Estate",
   "Boutique Hospitality",
-  "Commercial Flagship",
+  "Spatial Sanctuary",
 ];
 
 const INVESTMENT_TIERS: InvestmentTier[] = [
@@ -44,23 +44,23 @@ export function useCommission() {
 }
 
 interface CommissionFormState {
-  clientName: string;
-  contactEmail: string;
+  name: string;
+  contact: string;
   typology: CommissionTypology;
   siteLocation: string;
-  builtUpArea: string;
+  scaleSqFt: string;
   investmentTier: InvestmentTier;
-  briefNotes: string;
+  brief: string;
 }
 
-const INITIAL_FORM_STATE: CommissionFormState = {
-  clientName: "",
-  contactEmail: "",
+const INITIAL_FORM: CommissionFormState = {
+  name: "",
+  contact: "",
   typology: "Private Residence",
   siteLocation: "",
-  builtUpArea: "",
+  scaleSqFt: "",
   investmentTier: "₹3 Cr – ₹7 Cr",
-  briefNotes: "",
+  brief: "",
 };
 
 const DRAWER_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -69,9 +69,8 @@ export function CommissionProvider({ children }: { children: React.ReactNode }) 
   const { setLocked } = useSmoothScroll();
   const [isOpen, setIsOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [copiedSummary, setCopiedSummary] = useState(false);
-  const [dossierRef, setDossierRef] = useState("REF-2026-842");
-  const [form, setForm] = useState<CommissionFormState>(INITIAL_FORM_STATE);
+  const [dossierCode, setDossierCode] = useState("SM-2026-01");
+  const [form, setForm] = useState<CommissionFormState>(INITIAL_FORM);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const openCommission = useCallback((typology?: CommissionTypology) => {
@@ -79,7 +78,6 @@ export function CommissionProvider({ children }: { children: React.ReactNode }) 
       setForm((prev) => ({ ...prev, typology }));
     }
     setSubmitted(false);
-    setCopiedSummary(false);
     setErrorMessage(null);
     setIsOpen(true);
   }, []);
@@ -96,9 +94,7 @@ export function CommissionProvider({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        closeCommission();
-      }
+      if (e.key === "Escape") closeCommission();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -106,46 +102,19 @@ export function CommissionProvider({ children }: { children: React.ReactNode }) 
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.clientName.trim() || !form.contactEmail.trim() || !form.siteLocation.trim()) {
-      setErrorMessage("Please provide your name, contact email/phone, and site city.");
+    if (!form.name.trim() || !form.contact.trim() || !form.siteLocation.trim()) {
+      setErrorMessage("Please enter your name, email or phone, and site location.");
       return;
     }
     setErrorMessage(null);
-    const seed =
-      form.clientName.trim().length * 53 +
-      form.siteLocation.trim().length * 29 +
-      form.typology.length * 17;
-    const stamp = String(100 + (seed % 899));
-    setDossierRef(`REF-${STUDIO_CONFIG.copyrightYear}-${stamp}`);
+    const seed = 100 + ((form.name.trim().length * 41 + form.siteLocation.length * 19) % 899);
+    setDossierCode(`SM-${STUDIO_CONFIG.copyrightYear}-${seed}`);
     setSubmitted(true);
   };
 
-  const handleCopySummary = async () => {
-    const summaryText = [
-      `${STUDIO_CONFIG.name} — ARCHITECTURAL COMMISSION BRIEF`,
-      `Reference: ${dossierRef}`,
-      `Client: ${form.clientName}`,
-      `Contact: ${form.contactEmail}`,
-      `Typology: ${form.typology}`,
-      `Site Location: ${form.siteLocation}`,
-      `Approx. Area: ${form.builtUpArea || "To be surveyed"}`,
-      `Budget Tier: ${form.investmentTier}`,
-      `Brief & Timeline: ${form.briefNotes || "Initial consultation requested"}`,
-    ].join("\n");
-
-    try {
-      await navigator.clipboard.writeText(summaryText);
-      setCopiedSummary(true);
-      setTimeout(() => setCopiedSummary(false), 2400);
-    } catch {
-      setCopiedSummary(false);
-    }
-  };
-
   const handleReset = () => {
-    setForm(INITIAL_FORM_STATE);
+    setForm(INITIAL_FORM);
     setSubmitted(false);
-    setCopiedSummary(false);
     setErrorMessage(null);
   };
 
@@ -156,97 +125,92 @@ export function CommissionProvider({ children }: { children: React.ReactNode }) 
       <AnimatePresence>
         {isOpen && (
           <div
-            className="no-print fixed inset-0 z-50 flex justify-end"
             role="dialog"
             aria-modal="true"
-            aria-label="Private Commission Inquiry"
+            aria-label="Private Commission Drawer"
+            className="fixed inset-0 z-50 flex justify-end"
           >
-            {/* Dimmed Backdrop */}
+            {/* Obsidian Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.4, ease: DRAWER_EASE }}
               onClick={closeCommission}
-              className="fixed inset-0 bg-[#141312]/50 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-[#0E0D0C]/60 backdrop-blur-[2px]"
             />
 
-            {/* Travertine Slide-Over Drawer (560px max width) */}
+            {/* Limestone Slide-Over Drawer */}
             <motion.aside
               initial={{ x: "100%" }}
               animate={{ x: "0%" }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.55, ease: DRAWER_EASE }}
               data-lenis-prevent
-              className="relative z-10 w-full max-w-[560px] h-full overflow-y-auto bg-[#E7E2D8] text-[#161514] border-l border-[var(--hairline)] flex flex-col justify-between"
+              className="relative z-10 w-full max-w-xl h-full overflow-y-auto bg-[#F5F2EB] text-[#121110] flex flex-col justify-between"
             >
               <div>
-                {/* Drawer Header */}
-                <div className="flex items-center justify-between px-7 sm:px-10 h-[76px] border-b border-[var(--hairline)] sticky top-0 bg-[#E7E2D8]/95 backdrop-blur-sm z-10">
-                  <div className="flex items-center gap-3">
-                    <span className="font-ledger text-[#7A6A53]">04</span>
-                    <span className="font-meta text-[#625D55]">PRIVATE COMMISSION</span>
-                  </div>
+                {/* Header */}
+                <div className="flex items-center justify-between px-8 sm:px-12 h-[76px] border-b border-[var(--rule-dark)] sticky top-0 bg-[#F5F2EB]/95 backdrop-blur-sm z-10">
+                  <span className="font-whisper text-[#9C8265]">PRIVATE COMMISSION</span>
                   <button
                     type="button"
                     onClick={closeCommission}
-                    aria-label="Close commission drawer"
-                    className="p-2 -mr-2 text-[#161514] hover:text-[#7A6A53] transition-colors cursor-pointer"
+                    aria-label="Close enquiry drawer"
+                    className="p-2 -mr-2 text-[#121110] hover:text-[#9C8265] transition-colors cursor-pointer"
                   >
-                    <X className="w-5 h-5" strokeWidth={1.25} />
+                    <X className="w-5 h-5" strokeWidth={1.1} />
                   </button>
                 </div>
 
-                {/* Drawer Body */}
-                <div className="px-7 sm:px-10 py-10 md:py-12">
+                {/* Body */}
+                <div className="px-8 sm:px-12 py-12">
                   {!submitted ? (
-                    <form onSubmit={handleSubmit} className="space-y-9" noValidate>
+                    <form onSubmit={handleSubmit} className="space-y-10" noValidate>
                       <div className="space-y-3">
-                        <h2 className="font-editorial text-4xl sm:text-[2.75rem] text-[#161514]">
-                          Initiate a Spatial Dialogue
+                        <h2 className="font-cinema text-4xl sm:text-5xl text-[#121110]">
+                          Begin a Dialogue
                         </h2>
-                        <p className="font-prose text-sm sm:text-base text-[#625D55]">
-                          We accept four select residential, hospitality, and cultural commissions
-                          annually starting at {STUDIO_CONFIG.minimumCommission}.
+                        <p className="font-literary text-base text-[#6C665E]">
+                          We undertake select private commissions beginning at{" "}
+                          {STUDIO_CONFIG.minimumCommission}. Share your site context below.
                         </p>
                       </div>
 
-                      {/* Client Name & Contact */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-7">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                         <div>
-                          <label htmlFor="commission-name" className="block font-meta text-[#625D55] mb-2">
-                            CLIENT NAME *
+                          <label htmlFor="comm-name" className="block font-whisper text-[#6C665E] mb-2">
+                            NAME *
                           </label>
                           <input
-                            id="commission-name"
+                            id="comm-name"
                             type="text"
                             required
                             placeholder="Aarav Mehta"
-                            value={form.clientName}
-                            onChange={(e) => setForm({ ...form, clientName: e.target.value })}
-                            className="w-full bg-transparent border-b border-[#161514]/25 focus:border-[#161514] py-2.5 text-sm text-[#161514] placeholder:text-[#625D55]/55 outline-none transition-colors"
+                            value={form.name}
+                            onChange={(e) => setForm({ ...form, name: e.target.value })}
+                            className="w-full bg-transparent border-b border-[#121110]/25 focus:border-[#121110] py-2.5 text-sm text-[#121110] placeholder:text-[#6C665E]/50 outline-none transition-colors"
                           />
                         </div>
 
                         <div>
-                          <label htmlFor="commission-email" className="block font-meta text-[#625D55] mb-2">
+                          <label htmlFor="comm-contact" className="block font-whisper text-[#6C665E] mb-2">
                             EMAIL / PHONE *
                           </label>
                           <input
-                            id="commission-email"
+                            id="comm-contact"
                             type="text"
                             required
                             placeholder="name@domain.com"
-                            value={form.contactEmail}
-                            onChange={(e) => setForm({ ...form, contactEmail: e.target.value })}
-                            className="w-full bg-transparent border-b border-[#161514]/25 focus:border-[#161514] py-2.5 text-sm text-[#161514] placeholder:text-[#625D55]/55 outline-none transition-colors"
+                            value={form.contact}
+                            onChange={(e) => setForm({ ...form, contact: e.target.value })}
+                            className="w-full bg-transparent border-b border-[#121110]/25 focus:border-[#121110] py-2.5 text-sm text-[#121110] placeholder:text-[#6C665E]/50 outline-none transition-colors"
                           />
                         </div>
                       </div>
 
-                      {/* Project Typology */}
                       <div>
-                        <span className="block font-meta text-[#625D55] mb-3">
+                        <span className="block font-whisper text-[#6C665E] mb-3">
                           PROJECT TYPOLOGY
                         </span>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -257,10 +221,10 @@ export function CommissionProvider({ children }: { children: React.ReactNode }) 
                                 key={item}
                                 type="button"
                                 onClick={() => setForm({ ...form, typology: item })}
-                                className={`text-left px-3.5 py-3 text-xs tracking-wide border transition-colors cursor-pointer ${
+                                className={`text-left px-4 py-3 text-xs border transition-colors cursor-pointer ${
                                   active
-                                    ? "bg-[#161514] text-[#F3F0EA] border-[#161514]"
-                                    : "bg-transparent text-[#161514] border-[#161514]/20 hover:border-[#7A6A53]"
+                                    ? "bg-[#0E0D0C] text-[#F5F2EB] border-[#0E0D0C]"
+                                    : "bg-transparent text-[#121110] border-[#121110]/20 hover:border-[#9C8265]"
                                 }`}
                               >
                                 {item}
@@ -270,42 +234,40 @@ export function CommissionProvider({ children }: { children: React.ReactNode }) 
                         </div>
                       </div>
 
-                      {/* Site City & Approximate Area */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-7">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                         <div>
-                          <label htmlFor="commission-location" className="block font-meta text-[#625D55] mb-2">
-                            SITE CITY *
+                          <label htmlFor="comm-location" className="block font-whisper text-[#6C665E] mb-2">
+                            SITE LOCATION *
                           </label>
                           <input
-                            id="commission-location"
+                            id="comm-location"
                             type="text"
                             required
                             placeholder="Jubilee Hills, Hyderabad"
                             value={form.siteLocation}
                             onChange={(e) => setForm({ ...form, siteLocation: e.target.value })}
-                            className="w-full bg-transparent border-b border-[#161514]/25 focus:border-[#161514] py-2.5 text-sm text-[#161514] placeholder:text-[#625D55]/55 outline-none transition-colors"
+                            className="w-full bg-transparent border-b border-[#121110]/25 focus:border-[#121110] py-2.5 text-sm text-[#121110] placeholder:text-[#6C665E]/50 outline-none transition-colors"
                           />
                         </div>
 
                         <div>
-                          <label htmlFor="commission-area" className="block font-meta text-[#625D55] mb-2">
-                            APPROX. AREA (SQ.FT)
+                          <label htmlFor="comm-scale" className="block font-whisper text-[#6C665E] mb-2">
+                            APPROX. SCALE (SQ.FT)
                           </label>
                           <input
-                            id="commission-area"
+                            id="comm-scale"
                             type="text"
-                            placeholder="14,500 SQ.FT"
-                            value={form.builtUpArea}
-                            onChange={(e) => setForm({ ...form, builtUpArea: e.target.value })}
-                            className="w-full bg-transparent border-b border-[#161514]/25 focus:border-[#161514] py-2.5 text-sm text-[#161514] placeholder:text-[#625D55]/55 outline-none transition-colors font-mono"
+                            placeholder="14,500 sq.ft"
+                            value={form.scaleSqFt}
+                            onChange={(e) => setForm({ ...form, scaleSqFt: e.target.value })}
+                            className="w-full bg-transparent border-b border-[#121110]/25 focus:border-[#121110] py-2.5 text-sm text-[#121110] placeholder:text-[#6C665E]/50 outline-none transition-colors"
                           />
                         </div>
                       </div>
 
-                      {/* Estimated Budget Tier */}
                       <div>
-                        <span className="block font-meta text-[#625D55] mb-3">
-                          ESTIMATED PROJECT BUDGET
+                        <span className="block font-whisper text-[#6C665E] mb-3">
+                          INVESTMENT TIER
                         </span>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                           {INVESTMENT_TIERS.map((tier) => {
@@ -315,10 +277,10 @@ export function CommissionProvider({ children }: { children: React.ReactNode }) 
                                 key={tier}
                                 type="button"
                                 onClick={() => setForm({ ...form, investmentTier: tier })}
-                                className={`px-3 py-3 text-center text-xs font-mono border transition-colors cursor-pointer ${
+                                className={`px-3 py-3 text-center text-xs border transition-colors cursor-pointer ${
                                   active
-                                    ? "bg-[#161514] text-[#F3F0EA] border-[#161514]"
-                                    : "bg-transparent text-[#161514] border-[#161514]/20 hover:border-[#7A6A53]"
+                                    ? "bg-[#0E0D0C] text-[#F5F2EB] border-[#0E0D0C]"
+                                    : "bg-transparent text-[#121110] border-[#121110]/20 hover:border-[#9C8265]"
                                 }`}
                               >
                                 {tier}
@@ -328,18 +290,17 @@ export function CommissionProvider({ children }: { children: React.ReactNode }) 
                         </div>
                       </div>
 
-                      {/* Architectural Brief & Timeline */}
                       <div>
-                        <label htmlFor="commission-brief" className="block font-meta text-[#625D55] mb-2">
-                          ARCHITECTURAL BRIEF &amp; TIMELINE
+                        <label htmlFor="comm-brief" className="block font-whisper text-[#6C665E] mb-2">
+                          BRIEF
                         </label>
                         <textarea
-                          id="commission-brief"
+                          id="comm-brief"
                           rows={3}
-                          placeholder="Share site orientation, target timeline, program scope, or material sensibilities..."
-                          value={form.briefNotes}
-                          onChange={(e) => setForm({ ...form, briefNotes: e.target.value })}
-                          className="w-full bg-transparent border-b border-[#161514]/25 focus:border-[#161514] py-2.5 text-sm text-[#161514] placeholder:text-[#625D55]/55 outline-none transition-colors resize-none"
+                          placeholder="Describe your site, atmosphere, and desired timeline..."
+                          value={form.brief}
+                          onChange={(e) => setForm({ ...form, brief: e.target.value })}
+                          className="w-full bg-transparent border-b border-[#121110]/25 focus:border-[#121110] py-2.5 text-sm text-[#121110] placeholder:text-[#6C665E]/50 outline-none transition-colors resize-none"
                         />
                       </div>
 
@@ -349,99 +310,59 @@ export function CommissionProvider({ children }: { children: React.ReactNode }) 
                         </p>
                       )}
 
-                      <div className="pt-2">
-                        <button
-                          type="submit"
-                          className="w-full flex items-center justify-between px-6 py-4 bg-[#141312] text-[#F3F0EA] hover:bg-[#7A6A53] transition-colors cursor-pointer"
-                        >
-                          <span className="font-meta tracking-[0.18em]">SUBMIT PRIVATE BRIEF</span>
-                          <ArrowRight className="w-4 h-4" strokeWidth={1.25} />
-                        </button>
-                      </div>
+                      <button
+                        type="submit"
+                        className="w-full flex items-center justify-between px-6 py-4 bg-[#0E0D0C] text-[#F5F2EB] hover:bg-[#9C8265] transition-colors cursor-pointer"
+                      >
+                        <span className="font-whisper">SUBMIT COMMISSION BRIEF</span>
+                        <ArrowRight className="w-4 h-4" strokeWidth={1.1} />
+                      </button>
                     </form>
                   ) : (
                     <motion.div
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.5, ease: DRAWER_EASE }}
-                      className="space-y-8 py-2"
+                      className="space-y-8 py-4"
                     >
-                      <div className="space-y-3 border-b border-[var(--hairline)] pb-8">
-                        <span className="font-ledger text-[#7A6A53] block">
-                          DOSSIER REGISTERED · {dossierRef}
+                      <div className="space-y-3 border-b border-[var(--rule-dark)] pb-8">
+                        <span className="font-whisper text-[#9C8265] block">
+                          COMMISSION DOSSIER · {dossierCode}
                         </span>
-                        <h3 className="font-editorial text-4xl text-[#161514]">
-                          Thank you, {form.clientName}.
+                        <h3 className="font-cinema text-4xl sm:text-5xl text-[#121110]">
+                          Thank you, {form.name}.
                         </h3>
-                        <p className="font-prose text-sm sm:text-base text-[#625D55]">
-                          Your architectural dossier for{" "}
-                          <span className="text-[#161514]">{form.siteLocation}</span> ({form.typology}
-                          ) is logged. A Principal Architect will review site coordinates and write
-                          within 48 hours to arrange a private studio meeting.
+                        <p className="font-literary text-base text-[#6C665E]">
+                          Your spatial brief for{" "}
+                          <span className="text-[#121110]">{form.siteLocation}</span> ({form.typology}
+                          ) has been received. A Principal Architect will write within 48 hours to
+                          arrange a private studio consultation.
                         </p>
                       </div>
 
-                      {/* One-Click Copy Brief Summary for Email / WhatsApp Sharing */}
-                      <div className="space-y-3 border-b border-[var(--hairline)] pb-8">
-                        <span className="font-meta text-[#625D55] block">
-                          SHARE BRIEF DIRECTLY
-                        </span>
-                        <button
-                          type="button"
-                          onClick={handleCopySummary}
-                          className="w-full flex items-center justify-between px-5 py-3.5 border border-[#161514]/25 text-[#161514] hover:border-[#161514] transition-colors cursor-pointer"
+                      <div className="space-y-2 border-b border-[var(--rule-dark)] pb-8 text-sm">
+                        <span className="font-whisper text-[#6C665E] block">DIRECT STUDIO DESK</span>
+                        <a
+                          href={`mailto:${STUDIO_CONFIG.email}`}
+                          className="text-[#121110] underline underline-offset-4 decoration-[#9C8265] block"
                         >
-                          <span className="font-meta">
-                            {copiedSummary ? "COPIED BRIEF SUMMARY" : "COPY BRIEF SUMMARY"}
-                          </span>
-                          {copiedSummary ? (
-                            <Check className="w-4 h-4 text-[#7A6A53]" strokeWidth={1.25} />
-                          ) : (
-                            <Copy className="w-4 h-4" strokeWidth={1.25} />
-                          )}
-                        </button>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 border-b border-[var(--hairline)] pb-8">
-                        <div>
-                          <span className="font-meta text-[#625D55] block mb-1.5">
-                            ATELIER COORDINATES
-                          </span>
-                          <p className="font-ledger text-xs text-[#161514]">
-                            {STUDIO_CONFIG.coordinates}
-                          </p>
-                          <p className="text-xs text-[#625D55] mt-1">{STUDIO_CONFIG.address}</p>
-                        </div>
-                        <div>
-                          <span className="font-meta text-[#625D55] block mb-1.5">
-                            DIRECT EMAIL FALLBACK
-                          </span>
-                          <a
-                            href={`mailto:${STUDIO_CONFIG.email}?subject=${encodeURIComponent(
-                              `Commission Inquiry — ${dossierRef}`
-                            )}`}
-                            className="text-xs text-[#161514] underline underline-offset-4 decoration-[#7A6A53] block"
-                          >
-                            {STUDIO_CONFIG.email}
-                          </a>
-                          <p className="font-ledger text-xs text-[#625D55] mt-1">
-                            {STUDIO_CONFIG.phone}
-                          </p>
-                        </div>
+                          {STUDIO_CONFIG.email}
+                        </a>
+                        <p className="text-xs text-[#6C665E]">{STUDIO_CONFIG.address}</p>
                       </div>
 
                       <div className="flex flex-col sm:flex-row gap-3">
                         <button
                           type="button"
                           onClick={closeCommission}
-                          className="flex-1 px-6 py-4 bg-[#141312] text-[#F3F0EA] font-meta hover:bg-[#7A6A53] transition-colors cursor-pointer"
+                          className="flex-1 px-6 py-4 bg-[#0E0D0C] text-[#F5F2EB] font-whisper hover:bg-[#9C8265] transition-colors cursor-pointer"
                         >
-                          RETURN TO EXHIBITION
+                          RETURN TO SITE
                         </button>
                         <button
                           type="button"
                           onClick={handleReset}
-                          className="px-6 py-4 border border-[#161514]/25 text-[#161514] font-meta hover:border-[#161514] transition-colors cursor-pointer"
+                          className="px-6 py-4 border border-[#121110]/25 text-[#121110] font-whisper hover:border-[#121110] transition-colors cursor-pointer"
                         >
                           NEW BRIEF
                         </button>
@@ -451,10 +372,9 @@ export function CommissionProvider({ children }: { children: React.ReactNode }) 
                 </div>
               </div>
 
-              {/* Drawer Footer */}
-              <div className="px-7 sm:px-10 py-5 border-t border-[var(--hairline)] flex items-center justify-between text-[#625D55]">
-                <span className="font-ledger">{STUDIO_CONFIG.name}</span>
-                <span className="font-ledger">{STUDIO_CONFIG.city}</span>
+              <div className="px-8 sm:px-12 py-5 border-t border-[var(--rule-dark)] flex items-center justify-between text-[#6C665E] font-whisper text-[10px]">
+                <span>{STUDIO_CONFIG.name}</span>
+                <span>{STUDIO_CONFIG.city}</span>
               </div>
             </motion.aside>
           </div>

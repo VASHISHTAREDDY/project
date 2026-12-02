@@ -1,75 +1,37 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { STUDIO_CONFIG } from "@/config/studio";
-import type { ProjectMonograph } from "@/data/projects";
-import { ArchitecturalLink } from "@/components/PageCurtain";
+import type { ArchitecturalWork } from "@/data/projects";
 import { useSmoothScroll } from "@/components/SmoothScroll";
 
 interface HeroProps {
-  featuredProject: ProjectMonograph;
+  featuredWork: ArchitecturalWork;
 }
 
-function getSolarPhaseInfo(timeZone: string) {
-  const now = new Date();
-  const timeString = new Intl.DateTimeFormat("en-IN", {
-    timeZone,
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(now);
-
-  const hourNum = Number(
-    new Intl.DateTimeFormat("en-US", {
-      timeZone,
-      hour: "numeric",
-      hour12: false,
-    }).format(now)
-  );
-
-  let phase = "ARCHITECTURAL DUSK";
-  if (hourNum >= 6 && hourNum < 11) phase = "MORNING RAKING LIGHT";
-  else if (hourNum >= 11 && hourNum < 16) phase = "ZENITHAL DAYLIGHT";
-  else if (hourNum >= 16 && hourNum < 19) phase = "GOLDEN HOUR";
-
-  return `${timeString} IST · ${phase}`;
-}
-
-export function Hero({ featuredProject }: HeroProps) {
+export function Hero({ featuredWork }: HeroProps) {
   const shouldReduceMotion = useReducedMotion();
   const { scrollToTarget } = useSmoothScroll();
   const [videoFailed, setVideoFailed] = useState(false);
-  const [solarStamp, setSolarStamp] = useState<string>("09:00 IST · MORNING LIGHT");
 
-  useEffect(() => {
-    const update = () => setSolarStamp(getSolarPhaseInfo(STUDIO_CONFIG.timeZone));
-    const rafId = requestAnimationFrame(update);
-    const interval = setInterval(update, 30000);
-    return () => {
-      cancelAnimationFrame(rafId);
-      clearInterval(interval);
-    };
-  }, []);
-
-  const showVideo = Boolean(featuredProject.ambientVideoUrl) && !videoFailed;
+  const showVideo = Boolean(featuredWork.ambientVideoUrl) && !videoFailed;
 
   return (
     <section
-      aria-label="Featured architectural commission"
-      className="relative w-full h-[100svh] min-h-[660px] overflow-hidden bg-[#141312] text-[#F3F0EA]"
+      aria-label="Studio Cinema Opening"
+      className="relative w-full h-[100svh] min-h-[640px] overflow-hidden bg-[#0E0D0C] text-[#F5F2EB]"
     >
-      {/* Slow 14-second optical push-in (1.0 -> 1.06) */}
+      {/* Slow 16-second optical camera push-in (1.0 -> 1.07) */}
       <motion.div
         initial={{ scale: 1 }}
-        animate={shouldReduceMotion ? { scale: 1 } : { scale: 1.06 }}
+        animate={shouldReduceMotion ? { scale: 1 } : { scale: 1.07 }}
         transition={
           shouldReduceMotion
             ? { duration: 0 }
             : {
-                duration: 14,
+                duration: 16,
                 ease: "easeInOut",
                 repeat: Infinity,
                 repeatType: "reverse",
@@ -83,16 +45,16 @@ export function Hero({ featuredProject }: HeroProps) {
             muted
             loop
             playsInline
-            poster={featuredProject.coverImage}
+            poster={featuredWork.heroImage}
             onError={() => setVideoFailed(true)}
             className="w-full h-full object-cover object-center"
           >
-            <source src={featuredProject.ambientVideoUrl} type="video/mp4" />
+            <source src={featuredWork.ambientVideoUrl} type="video/mp4" />
           </video>
         ) : (
           <Image
-            src={featuredProject.coverImage}
-            alt={featuredProject.coverAlt}
+            src={featuredWork.heroImage}
+            alt={featuredWork.heroAlt}
             fill
             priority
             sizes="100vw"
@@ -101,67 +63,37 @@ export function Hero({ featuredProject }: HeroProps) {
         )}
       </motion.div>
 
-      {/* Architectural tonal scrims */}
+      {/* Top & bottom cinema vignette */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#141312]/50 via-[#141312]/10 to-[#141312]/78"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0E0D0C]/60 via-transparent to-[#0E0D0C]/75"
       />
 
-      {/* Foreground Composition */}
-      <div className="relative z-10 h-full max-w-[1600px] mx-auto px-6 sm:px-8 md:px-12 lg:px-16 flex flex-col justify-between pt-[104px] pb-16 sm:pb-16">
-        {/* Top Live Solar Phase & Coordinate Stamp */}
-        <div className="flex flex-wrap items-center justify-between gap-4 text-[#F3F0EA]/75">
-          <span className="font-ledger text-[10px] sm:text-[11px]">{STUDIO_CONFIG.coordinates}</span>
-          <span className="font-ledger text-[10px] sm:text-[11px]">{solarStamp}</span>
+      {/* Monumental Serif Title Bottom-Left & Animated Hairline Bottom-Right */}
+      <div className="relative z-10 h-full max-w-[1680px] mx-auto px-6 sm:px-10 md:px-14 lg:px-20 flex items-end justify-between pb-10 sm:pb-14 gap-8">
+        <div className="space-y-4 max-w-5xl">
+          <h1 className="font-cinema text-[clamp(3.5rem,8.4vw,9rem)] text-[#F5F2EB]">
+            {STUDIO_CONFIG.tagline}
+          </h1>
+          <p className="font-whisper text-[#F5F2EB]/75">
+            {STUDIO_CONFIG.heroSubtitle}
+          </p>
         </div>
 
-        {/* Bottom Monumental Serif Headline + Caption Hairline Strip */}
-        <div className="space-y-6">
-          <div className="space-y-3">
-            <span className="font-meta text-[#F3F0EA]/75 block">
-              {featuredProject.index} / EXHIBITION OPENING
-            </span>
-            <h1 className="font-editorial text-[clamp(3.15rem,7.2vw,7.5rem)] text-[#F3F0EA] max-w-5xl">
-              Quiet Monumentality
-            </h1>
-          </div>
-
-          <div className="border-t border-[#F3F0EA]/25 pt-5 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-            <ArchitecturalLink
-              href={`/projects/${featuredProject.slug}`}
-              curtainLabel={featuredProject.title}
-              data-cursor="VIEW MONOGRAPH"
-              className="group inline-flex flex-col gap-1.5"
-            >
-              <span className="inline-flex items-center gap-2.5 font-meta text-[#F3F0EA] group-hover:text-[#E7E2D8] transition-colors">
-                <span>
-                  {featuredProject.title} · {featuredProject.city}
-                </span>
-                <ArrowUpRight
-                  className="w-3.5 h-3.5 text-[#7A6A53] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  strokeWidth={1.25}
-                />
-              </span>
-              <span className="font-ledger text-[#F3F0EA]/65">
-                {featuredProject.location} · {featuredProject.scaleSqFt} SQ.FT ·{" "}
-                {featuredProject.year}
-              </span>
-            </ArchitecturalLink>
-
-            <button
-              type="button"
-              onClick={() => scrollToTarget("#works")}
-              data-cursor="EXPLORE"
-              className="group inline-flex items-center gap-3 self-start sm:self-end text-[#F3F0EA]/85 hover:text-[#F3F0EA] transition-colors cursor-pointer"
-            >
-              <span className="font-meta">EXPLORE SELECTED WORKS</span>
-              <ArrowDown
-                className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-y-0.5"
-                strokeWidth={1.25}
-              />
-            </button>
-          </div>
-        </div>
+        {/* 1px 48px Vertical Hairline Scroll Cue */}
+        <button
+          type="button"
+          onClick={() => scrollToTarget("#statement")}
+          aria-label="Scroll to editorial statement"
+          className="relative w-px h-12 bg-[#F5F2EB]/25 overflow-hidden shrink-0 cursor-pointer hover:bg-[#9C8265]/45 transition-colors"
+        >
+          <motion.span
+            aria-hidden="true"
+            animate={shouldReduceMotion ? undefined : { y: ["-100%", "100%"] }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute inset-x-0 h-6 bg-[#F5F2EB]"
+          />
+        </button>
       </div>
     </section>
   );

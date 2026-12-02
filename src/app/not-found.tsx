@@ -3,22 +3,21 @@ import { STUDIO_CONFIG } from "@/config/studio";
 
 export default function NotFound() {
   return (
-    <section className="min-h-[82vh] bg-[#F3F0EA] text-[#161514] flex items-center pt-[76px]">
-      <div className="max-w-[1600px] w-full mx-auto px-6 sm:px-8 md:px-12 lg:px-16 py-24 border-t border-[var(--hairline)]">
-        <div className="max-w-2xl space-y-6">
-          <span className="font-ledger text-[#7A6A53] block">ARCHIVE 404</span>
-          <h1 className="font-editorial text-5xl sm:text-6xl text-[#161514]">
-            This spatial monograph does not exist in the studio ledger.
+    <section className="min-h-[82vh] bg-[#F5F2EB] text-[#121110] flex items-center pt-[76px]">
+      <div className="max-w-[1680px] w-full mx-auto px-6 sm:px-10 md:px-14 lg:px-20 py-24">
+        <div className="max-w-2xl space-y-8">
+          <span className="font-whisper text-[#9C8265] block">404</span>
+          <h1 className="font-cinema text-5xl sm:text-7xl text-[#121110]">
+            This architectural work could not be found.
           </h1>
-          <p className="font-prose text-base text-[#625D55]">
-            Return to the selected exhibition of {STUDIO_CONFIG.name} to inspect documented
-            commissions.
+          <p className="font-literary text-base sm:text-lg text-[#6C665E]">
+            Return to the selected works of {STUDIO_CONFIG.name} to continue exploring.
           </p>
-          <div className="pt-4">
+          <div>
             <ArchitecturalLink
               href="/#works"
-              curtainLabel="SELECTED WORKS"
-              className="inline-block px-7 py-4 bg-[#141312] text-[#F3F0EA] font-meta hover:bg-[#7A6A53] transition-colors"
+              curtainLabel="Selected Works"
+              className="inline-block px-7 py-4 bg-[#0E0D0C] text-[#F5F2EB] font-whisper hover:bg-[#9C8265] transition-colors"
             >
               RETURN TO SELECTED WORKS
             </ArchitecturalLink>

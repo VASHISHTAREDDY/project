@@ -31,7 +31,7 @@ export function PageCurtainProvider({ children }: { children: React.ReactNode })
   const { scrollToTop, scrollToTarget } = useSmoothScroll();
 
   const [phase, setPhase] = useState<CurtainPhase>("idle");
-  const [label, setLabel] = useState<string>(STUDIO_CONFIG.shortName);
+  const [label, setLabel] = useState<string>(STUDIO_CONFIG.name);
   const pendingHrefRef = useRef<{ path: string; hash: string | null } | null>(null);
   const safetyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -99,7 +99,7 @@ export function PageCurtainProvider({ children }: { children: React.ReactNode })
 
       if (phase !== "idle") return;
 
-      setLabel(customLabel || STUDIO_CONFIG.shortName);
+      setLabel(customLabel || STUDIO_CONFIG.name);
       pendingHrefRef.current = { path, hash };
       setPhase("covering");
 
@@ -136,20 +136,17 @@ export function PageCurtainProvider({ children }: { children: React.ReactNode })
       <AnimatePresence>
         {phase !== "idle" && (
           <motion.div
-            key="architectural-page-curtain"
+            key="obsidian-curtain"
             aria-hidden="true"
             initial={{ y: "100%" }}
             animate={{ y: phase === "covering" ? "0%" : "-100%" }}
             transition={{ duration: phase === "covering" ? 0.52 : 0.58, ease: CURTAIN_EASE }}
             onAnimationComplete={handleCurtainAnimationComplete}
-            className="no-print fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#141312] text-[#F3F0EA] border-t border-b border-[#F3F0EA]/12 pointer-events-auto"
+            className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0E0D0C] text-[#F5F2EB] pointer-events-auto"
           >
             <div className="flex flex-col items-center gap-4 px-6 text-center">
-              <span className="font-meta text-[#F3F0EA]/55 tracking-[0.26em]">
-                {STUDIO_CONFIG.name}
-              </span>
-              <span className="block w-16 h-px bg-[#7A6A53]" />
-              <span className="font-editorial text-2xl md:text-3xl italic text-[#F3F0EA]">
+              <span className="font-whisper text-[#9C8265]">{STUDIO_CONFIG.name}</span>
+              <span className="font-cinema text-3xl md:text-5xl italic text-[#F5F2EB]">
                 {label}
               </span>
             </div>

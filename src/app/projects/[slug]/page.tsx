@@ -20,13 +20,13 @@ export async function generateMetadata({
 
   if (!project) {
     return {
-      title: `Monograph Not Found — ${STUDIO_CONFIG.name}`,
+      title: `Work Not Found — ${STUDIO_CONFIG.name}`,
     };
   }
 
   return {
     title: project.title,
-    description: `${project.title} in ${project.location} (${project.scaleSqFt} SQ.FT). ${project.shortNote}`,
+    description: `${project.title} in ${project.location} (${project.area}, ${project.year}).`,
   };
 }
 
@@ -44,11 +44,5 @@ export default async function ProjectCaseStudyPage({
 
   const nextProject = getNextProject(project.slug);
 
-  return (
-    <ProjectMonographView
-      project={project}
-      nextProject={nextProject}
-      totalProjects={PROJECTS.length}
-    />
-  );
+  return <ProjectMonographView project={project} nextProject={nextProject} />;
 }

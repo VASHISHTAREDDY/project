@@ -1,26 +1,17 @@
 import type { Metadata } from "next";
-import {
-  Cormorant_Garamond,
-  Newsreader,
-  Plus_Jakarta_Sans,
-  JetBrains_Mono,
-} from "next/font/google";
+import { Cormorant_Garamond, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { STUDIO_CONFIG } from "@/config/studio";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { PageCurtainProvider } from "@/components/PageCurtain";
 import { CommissionProvider } from "@/components/CommissionDrawer";
-import { PortfolioViewProvider } from "@/components/PortfolioViewContext";
-import { ArchitecturalPreloader } from "@/components/ArchitecturalPreloader";
-import { CustomCursor } from "@/components/CustomCursor";
-import { KeyboardNavigator } from "@/components/KeyboardNavigator";
-import { SpatialAudioToggle } from "@/components/SpatialAudioToggle";
+import { AmbientLightShader } from "@/components/AmbientLightShader";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
+  weight: ["300", "400"],
   style: ["normal", "italic"],
   variable: "--font-cormorant",
   display: "swap",
@@ -28,7 +19,7 @@ const cormorant = Cormorant_Garamond({
 
 const newsreader = Newsreader({
   subsets: ["latin"],
-  weight: ["300", "400"],
+  weight: ["300"],
   style: ["normal", "italic"],
   variable: "--font-newsreader",
   display: "swap",
@@ -41,42 +32,30 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-jetbrains",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   title: {
     default: `${STUDIO_CONFIG.name} — ${STUDIO_CONFIG.tagline}`,
     template: `%s · ${STUDIO_CONFIG.name}`,
   },
-  description: STUDIO_CONFIG.editorialSubtitle,
+  description: STUDIO_CONFIG.editorialStatement,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${cormorant.variable} ${newsreader.variable} ${jakarta.variable} ${jetbrains.variable}`}
+      className={`${cormorant.variable} ${newsreader.variable} ${jakarta.variable}`}
     >
-      <body className="min-h-screen flex flex-col bg-[#F3F0EA] text-[#161514] antialiased">
+      <body className="min-h-screen flex flex-col bg-[#0E0D0C] text-[#F5F2EB] antialiased">
         <SmoothScroll>
-          <PortfolioViewProvider>
-            <PageCurtainProvider>
-              <CommissionProvider>
-                <ArchitecturalPreloader />
-                <CustomCursor />
-                <KeyboardNavigator />
-                <Navbar />
-                <main className="flex-1">{children}</main>
-                <SpatialAudioToggle />
-                <Footer />
-              </CommissionProvider>
-            </PageCurtainProvider>
-          </PortfolioViewProvider>
+          <PageCurtainProvider>
+            <CommissionProvider>
+              <AmbientLightShader />
+              <Navbar />
+              <main className="flex-1">{children}</main>
+              <Footer />
+            </CommissionProvider>
+          </PageCurtainProvider>
         </SmoothScroll>
       </body>
     </html>
