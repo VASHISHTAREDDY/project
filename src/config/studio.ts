@@ -24,11 +24,11 @@ export interface StudioConfig {
 }
 
 /**
- * Single source of truth for studio identity.
- * Swap `name`, `city`, or contact details here to rebrand the entire site in seconds.
+ * Single editable source of truth for studio identity.
+ * Update `name`, `city`, or contact metadata here to rebrand globally.
  */
 export const STUDIO_CONFIG: StudioConfig = {
-  name: "STUDIO MONOLITH",
+  name: "LIME STUDIO",
   tagline: "Architecture of Silence & Light",
   heroSubtitle:
     "Private Residences & Spatial Sanctuaries — Hyderabad · Mumbai · Alibaug",
@@ -36,7 +36,7 @@ export const STUDIO_CONFIG: StudioConfig = {
     "We design monolithic spaces shaped by climate, raw stone, and the quiet passage of daylight—built to endure for generations.",
   city: "Hyderabad · Mumbai · Alibaug",
   address: "Road No. 45, Jubilee Hills, Hyderabad",
-  email: "commissions@studiomonolith.in",
+  email: "commissions@limestudio.in",
   phone: "+91 40 2355 8100",
   minimumCommission: "₹1 Cr+",
   copyrightYear: 2026,

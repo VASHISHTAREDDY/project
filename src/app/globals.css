@@ -1,21 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --obsidian: #0E0D0C;
-  --limestone: #F5F2EB;
-  --ink: #121110;
-  --ink-muted: #6C665E;
-  --bronze: #9C8265;
-  --rule-dark: rgba(18, 17, 16, 0.14);
-  --rule-light: rgba(245, 242, 235, 0.18);
+  --bg-primary: #F4F1EA;
+  --bg-secondary: #EAE5DC;
+  --bg-basalt: #121110;
+  --ink-primary: #181715;
+  --ink-muted: #666159;
+  --accent-bronze: #8A7254;
+  --hairline: rgba(24, 23, 21, 0.12);
+  --hairline-light: rgba(244, 241, 234, 0.16);
 }
 
 @theme inline {
-  --color-obsidian: var(--obsidian);
-  --color-limestone: var(--limestone);
-  --color-ink: var(--ink);
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-secondary: var(--bg-secondary);
+  --color-bg-basalt: var(--bg-basalt);
+  --color-ink-primary: var(--ink-primary);
   --color-ink-muted: var(--ink-muted);
-  --color-bronze: var(--bronze);
+  --color-accent-bronze: var(--accent-bronze);
 
   --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
   --font-prose: var(--font-newsreader), Georgia, serif;
@@ -24,8 +26,8 @@
 
 @layer base {
   html {
-    background-color: var(--obsidian);
-    color: var(--limestone);
+    background-color: var(--bg-primary);
+    color: var(--ink-primary);
     font-family: var(--font-sans);
     scroll-behavior: auto;
     -webkit-font-smoothing: antialiased;
@@ -34,8 +36,8 @@
   }
 
   body {
-    background-color: var(--obsidian);
-    color: var(--limestone);
+    background-color: var(--bg-primary);
+    color: var(--ink-primary);
     overflow-x: hidden;
   }
 
@@ -47,15 +49,19 @@
   }
 
   ::selection {
-    background-color: var(--bronze);
-    color: var(--obsidian);
+    background-color: var(--bg-basalt);
+    color: var(--bg-primary);
   }
+}
+
+.cursor-circle {
+  border-radius: 9999px !important;
 }
 
 .font-cinema {
   font-family: var(--font-serif);
   font-weight: 300;
-  line-height: 0.92;
+  line-height: 0.94;
   letter-spacing: -0.03em;
 }
 
@@ -69,24 +75,23 @@
   font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 400;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 
-/* Minimal cinema scrollbar */
 ::-webkit-scrollbar {
   width: 4px;
   height: 4px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--obsidian);
+  background: var(--bg-primary);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(156, 130, 101, 0.45);
+  background: rgba(138, 114, 84, 0.45);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--bronze);
+  background: var(--accent-bronze);
 }

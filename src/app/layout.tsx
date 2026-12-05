@@ -3,9 +3,10 @@ import { Cormorant_Garamond, Newsreader, Plus_Jakarta_Sans } from "next/font/goo
 import "./globals.css";
 import { STUDIO_CONFIG } from "@/config/studio";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { PageCurtainProvider } from "@/components/PageCurtain";
+import { SpatialMorphProvider } from "@/components/SpatialMorph";
 import { CommissionProvider } from "@/components/CommissionDrawer";
 import { AmbientLightShader } from "@/components/AmbientLightShader";
+import { LiquidCursor } from "@/components/LiquidCursor";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
@@ -46,16 +47,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${cormorant.variable} ${newsreader.variable} ${jakarta.variable}`}
     >
-      <body className="min-h-screen flex flex-col bg-[#0E0D0C] text-[#F5F2EB] antialiased">
+      <body className="min-h-screen flex flex-col bg-[#F4F1EA] text-[#181715] antialiased">
         <SmoothScroll>
-          <PageCurtainProvider>
+          <SpatialMorphProvider>
             <CommissionProvider>
               <AmbientLightShader />
+              <LiquidCursor />
               <Navbar />
               <main className="flex-1">{children}</main>
               <Footer />
             </CommissionProvider>
-          </PageCurtainProvider>
+          </SpatialMorphProvider>
         </SmoothScroll>
       </body>
     </html>

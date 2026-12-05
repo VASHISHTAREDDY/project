@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import Lenis from "lenis";
+import { cancelFrame, frame } from "motion/react";
 
 interface SmoothScrollContextValue {
   scrollToTop: (immediate?: boolean) => void;
@@ -21,16 +22,17 @@ export function useSmoothScroll() {
 
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
-  const rafRef = useRef<number | null>(null);
   const reducedMotionRef = useRef(false);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    const teardownLenis = () => {
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
+    let frameUpdateCallback: ((data: { timestamp: number }) => void) | null = null;
+
+    const teardown = () => {
+      if (frameUpdateCallback) {
+        cancelFrame(frameUpdateCallback);
+        frameUpdateCallback = null;
       }
       if (lenisRef.current) {
         lenisRef.current.destroy();
@@ -38,45 +40,41 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       }
     };
 
-    const startLenis = () => {
-      teardownLenis();
+    const start = () => {
+      teardown();
       const lenis = new Lenis({
-        lerp: 0.075,
-        duration: 1.4,
+        lerp: 0.055,
+        duration: 1.6,
         smoothWheel: true,
-        wheelMultiplier: 0.9,
-        touchMultiplier: 1.1,
+        wheelMultiplier: 0.85,
+        touchMultiplier: 1.5,
       });
 
       lenisRef.current = lenis;
 
-      const raf = (time: number) => {
-        lenis.raf(time);
-        rafRef.current = requestAnimationFrame(raf);
+      frameUpdateCallback = (data: { timestamp: number }) => {
+        lenis.raf(data.timestamp);
       };
 
-      rafRef.current = requestAnimationFrame(raf);
+      frame.update(frameUpdateCallback, true);
     };
 
     reducedMotionRef.current = mediaQuery.matches;
     if (!mediaQuery.matches) {
-      startLenis();
+      start();
     }
 
     const handleChange = (e: MediaQueryListEvent) => {
       reducedMotionRef.current = e.matches;
-      if (e.matches) {
-        teardownLenis();
-      } else {
-        startLenis();
-      }
+      if (e.matches) teardown();
+      else start();
     };
 
     mediaQuery.addEventListener("change", handleChange);
 
     return () => {
       mediaQuery.removeEventListener("change", handleChange);
-      teardownLenis();
+      teardown();
     };
   }, []);
 
@@ -92,7 +90,7 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     if (lenisRef.current && !reducedMotionRef.current) {
       lenisRef.current.scrollTo(target, {
         immediate,
-        offset: typeof target === "string" ? -72 : 0,
+        offset: typeof target === "string" ? -76 : 0,
       });
     } else if (typeof target === "string") {
       const el = document.querySelector(target);
@@ -106,11 +104,8 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
 
   const setLocked = useCallback((locked: boolean) => {
     if (lenisRef.current) {
-      if (locked) {
-        lenisRef.current.stop();
-      } else {
-        lenisRef.current.start();
-      }
+      if (locked) lenisRef.current.stop();
+      else lenisRef.current.start();
     }
     document.documentElement.style.overflow = locked ? "hidden" : "";
   }, []);

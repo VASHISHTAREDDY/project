@@ -1,68 +1,37 @@
 "use client";
 
-import React, { useRef } from "react";
-import { motion, MotionValue, useReducedMotion, useScroll, useTransform } from "motion/react";
+import React from "react";
 import { ArrowRight } from "lucide-react";
-import { STUDIO_CONFIG } from "@/config/studio";
+import { SplitTextReveal } from "@/components/SplitTextReveal";
 import { useSmoothScroll } from "@/components/SmoothScroll";
 
-interface WordTokenProps {
-  word: string;
-  progress: MotionValue<number>;
-  range: [number, number];
-}
-
-function WordToken({ word, progress, range }: WordTokenProps) {
-  const opacity = useTransform(progress, range, [0.18, 1]);
-  return (
-    <motion.span style={{ opacity }} className="inline-block mr-[0.26em]">
-      {word}
-    </motion.span>
-  );
-}
-
 export function EditorialStatement() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const shouldReduceMotion = useReducedMotion();
   const { scrollToTarget } = useSmoothScroll();
-
-  const words = STUDIO_CONFIG.editorialStatement.split(" ");
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start 0.85", "center 0.45"],
-  });
 
   return (
     <section
       id="statement"
-      ref={sectionRef}
       aria-label="Architectural Philosophy"
-      className="bg-[#F5F2EB] text-[#121110] py-36 md:py-52 px-6 sm:px-10 md:px-14 lg:px-20"
+      className="bg-[#F4F1EA] text-[#181715] py-36 md:py-48 px-6 sm:px-10 md:px-14 lg:px-20"
     >
       <div className="max-w-5xl mx-auto text-center space-y-14">
-        <p className="font-cinema text-[clamp(2.2rem,5vw,4.75rem)] leading-[1.08] tracking-[-0.025em] text-[#121110]">
-          {shouldReduceMotion
-            ? STUDIO_CONFIG.editorialStatement
-            : words.map((word, idx) => {
-                const start = (idx / words.length) * 0.78;
-                const end = Math.min(1, start + 0.24);
-                return (
-                  <WordToken
-                    key={`${word}-${idx}`}
-                    word={word}
-                    progress={scrollYProgress}
-                    range={[start, end]}
-                  />
-                );
-              })}
-        </p>
+        <SplitTextReveal
+          as="h2"
+          lines={[
+            "We design monolithic spaces shaped",
+            "by climate, raw stone, and the",
+            "quiet passage of daylight—built",
+            "to endure for generations.",
+          ]}
+          className="font-cinema text-[clamp(2.1rem,4.7vw,4.5rem)] leading-[1.08] tracking-[-0.025em] text-[#181715]"
+        />
 
         <div>
           <button
             type="button"
+            data-magnetic
             onClick={() => scrollToTarget("#practice")}
-            className="group inline-flex items-center gap-3 font-whisper text-[#121110] border-b border-[#121110]/30 pb-1.5 hover:text-[#9C8265] hover:border-[#9C8265] transition-colors cursor-pointer"
+            className="group inline-flex items-center gap-3 font-whisper text-[#181715] border-b border-[#181715]/30 pb-1.5 hover:text-[#8A7254] hover:border-[#8A7254] transition-colors cursor-pointer"
           >
             <span>EXPLORE THE PRACTICE</span>
             <ArrowRight
